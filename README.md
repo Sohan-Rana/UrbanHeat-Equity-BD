@@ -2,7 +2,7 @@
 
 **Satellite-based assessment of population-weighted urban heat exposure and green cooling accessibility inequality in Dhaka, Bangladesh (2015-2025).**
 
-[![tests](https://github.com/YOUR-USERNAME/UrbanHeat-Equity-BD/actions/workflows/tests.yml/badge.svg)](https://github.com/YOUR-USERNAME/UrbanHeat-Equity-BD/actions)
+[![tests](https://github.com/Sohan-Rana/UrbanHeat-Equity-BD/actions/workflows/tests.yml/badge.svg)](https://github.com/Sohan-Rana/UrbanHeat-Equity-BD/actions)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![data](https://img.shields.io/badge/data-real%20only-green)
 
@@ -45,8 +45,8 @@ Full provenance, licences and citation text: [`data/DATA_SOURCES.md`](data/DATA_
    - *Concentration index* of green access and NDVI with people ranked from hottest to coolest. Positive values mean cooling resources are concentrated in cooler areas.
    - *Double burden share:* people in the hottest quartile who lack green access.
 5. **Trends.** Theil-Sen slope with a Mann-Kendall (Kendall tau) test, for each unit, both absolute and relative to the city mean (which removes year-specific weather).
-6. **Hot spots.** Getis-Ord Gi* with 8 nearest-neighbour weights and 999 permutations.
-7. **Priority units.** Hottest population-weighted quartile and lowest green-access quartile.
+6. **Hot spots.** Getis-Ord Gi* with 8 nearest-neighbour weights and 999 permutations; Benjamini-Hochberg FDR correction (q < 0.05) is applied across all units.
+7. **Priority units.** Hottest population-weighted quartile and zero green access (more than a quarter of the population has no green space within 400 m, so the lowest-access quartile is exactly zero access).
 
 Equations and design choices: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md). Read [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) before interpreting any result.
 
@@ -73,7 +73,7 @@ UrbanHeat-Equity-BD/
 
 ```bash
 # 1. Environment
-git clone https://github.com/YOUR-USERNAME/UrbanHeat-Equity-BD.git
+git clone https://github.com/Sohan-Rana/UrbanHeat-Equity-BD.git
 cd UrbanHeat-Equity-BD
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -118,7 +118,29 @@ pip install pytest && pytest -q
 
 ## 8. Results
 
-Results are **not** pasted here until the pipeline has been run on the real data. After running step 6, copy the headline numbers from `outputs/tables/city_year_summary.csv` and `city_trend.csv`, add the generated maps from `outputs/maps/`, and write the interpretation in this section. Report the data coverage (`valid_pop_share_city`) next to every result.
+Run on the real data (Landsat pre-monsoon LST 2015-2025, WorldPop 2020, OSM) using the **500 m grid fallback**: no ward file was supplied, so the study area is the whole bounding box (about 15.66 million people), not the Dhaka city corporations only. Treat all figures as exploratory until re-run with ward polygons.
+
+| Result | Value |
+|---|---|
+| Analysis units | 2,773 grid cells (2,709 with reliable data) |
+| Data coverage (`valid_pop_share_city`) | 0.88-1.00 per year; 2016 = 0.91 and 2020 = 0.88 are the weakest |
+| Clear Landsat scenes per pixel | mean 2.7 in 2016 and 2020 versus 4.9-16.0 in other years |
+| City population-weighted LST, season mean | 30.9 C (2017) to 40.0 C (2015) |
+| City trend 2015-2025 (Theil-Sen) | +0.14 C/yr, 95% CI -0.53 to +0.81, p = 0.76: no detectable trend |
+| Same trend without 2016 and 2020 | +0.03 C/yr, p = 1.0 (9 years): still no trend |
+| Gi* hot spots / cold spots (FDR < 0.05) | 560 (20%) / 605 (22%) units |
+| Population within 400 m of green space | about 51% (about 49% have none) |
+| Concentration index, green access ranked by heat | -0.06 to +0.05 across years, about 0: no consistent link |
+| Double-burden units (hot and zero green access) | 206 units, about 1.36 million people (8.7%) |
+
+**Interpretation.**
+- Year-to-year swings in city mean LST (31-40 C) are large. 2016 and 2020 rest on very few clear scenes, so those two years are least reliable. The trend is statistically indistinguishable from zero with or without them.
+- Heat is spatially clustered: hot spots form contiguous blocks in the dense centre, cold spots sit at the periphery and along water or vegetation.
+- Green access is not systematically worse in hotter cells (concentration index near zero), but a sizeable group of cells combines high heat with no green access (`outputs/maps/double_burden_units.png`).
+- The Open-Meteo air-temperature check (`validate`) has not been run yet.
+
+![Hot spots](outputs/maps/hotspots.png)
+![Double burden units](outputs/maps/double_burden_units.png)
 
 ## 9. Limitations (short version)
 

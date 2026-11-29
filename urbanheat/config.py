@@ -29,6 +29,7 @@ LST_VALID_RANGE_C = (15.0, 65.0)  # physical plausibility filter for surface tem
 # ---- Quality control --------------------------------------------------------
 MIN_OBS = 2                       # minimum clear Landsat observations per pixel per season
 MIN_VALID_POP_SHARE = 0.80        # unit-year is "reliable" if >= 80% of its population has valid LST
+EXCLUDE_YEARS = ()                # sensitivity run: e.g. (2016, 2020) drops low-scene years from trends
 MIN_YEARS_FOR_TREND = 8           # minimum reliable years for a unit-level trend
 
 # ---- Green / blue access ----------------------------------------------------

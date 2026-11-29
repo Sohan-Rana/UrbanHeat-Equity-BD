@@ -38,8 +38,10 @@ def _hotspots(units, values):
     pts = gpd.GeoDataFrame(geometry=sub.geometry.centroid.values, index=sub.index, crs=units.crs)
     w = KNN.from_dataframe(pts, k=min(C.GISTAR_K, len(pts) - 1))
     g = G_Local(vals.to_numpy(), w, transform="R", star=True, permutations=C.GISTAR_PERMUTATIONS, seed=C.RANDOM_SEED)
-    cls = np.where((g.p_sim < 0.05) & (g.Zs > 0), "hot spot (p<0.05)",
-                   np.where((g.p_sim < 0.05) & (g.Zs < 0), "cold spot (p<0.05)", "not significant"))
+    from scipy.stats import false_discovery_control
+    p_fdr = false_discovery_control(g.p_sim, method="bh")   # Benjamini-Hochberg across all units
+    cls = np.where((p_fdr < 0.05) & (g.Zs > 0), "hot spot (p<0.05)",
+                   np.where((p_fdr < 0.05) & (g.Zs < 0), "cold spot (p<0.05)", "not significant"))
     res.loc[vals.index, "gi_z"] = g.Zs
     res.loc[vals.index, "gi_p"] = g.p_sim
     res.loc[vals.index, "hotspot_class"] = cls
@@ -131,7 +133,8 @@ def run():
     # ---- trends (absolute and relative to the city, which removes year-specific weather) ----
     uy["popw_rel"] = np.where(uy["reliable"], uy["popw_lst_c"], np.nan)
     wide = uy.pivot(index="unit_idx", columns="year", values="popw_rel")
-    city_series = city.set_index("year")["city_popw_lst_c"]
+    wide = wide.drop(columns=[y for y in C.EXCLUDE_YEARS if y in wide.columns])
+    city_series = city.set_index("year")["city_popw_lst_c"].drop(index=list(C.EXCLUDE_YEARS), errors="ignore")
     rel = wide.sub(city_series, axis=1)
     years = np.array(sorted(wide.columns))
     trows = []

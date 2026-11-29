@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import rasterio
+from rasterio.windows import from_bounds
 
 from . import config as C
 
@@ -32,9 +33,22 @@ def read_pop():
     path = pop_path()
     if not path.exists():
         raise FileNotFoundError(f"Missing {path}. Run the GEE export and download the GeoTIFFs into data/raw/gee/.")
+    ref = next((lst_path(y) for y in C.YEARS if lst_path(y).exists()), None)
     with rasterio.open(path) as src:
-        pop = _clean(src.read(1))
         profile = src.profile.copy()
+        if ref is not None:
+            with rasterio.open(ref) as r:
+                if (src.height, src.width) != (r.height, r.width) or not np.allclose(tuple(src.transform)[:6], tuple(r.transform)[:6]):
+                    # GEE can export the population raster one cell larger than the LST rasters.
+                    # Crop it to the LST grid (both are on the same 100 m grid, so this is exact).
+                    win = from_bounds(*r.bounds, transform=src.transform).round_offsets().round_lengths()
+                    pop = _clean(src.read(1, window=win))
+                    profile.update(height=r.height, width=r.width, transform=r.transform)
+                    print(f"Cropped {path.name} from {src.height}x{src.width} to the LST grid {r.height}x{r.width}.")
+                else:
+                    pop = _clean(src.read(1))
+        else:
+            pop = _clean(src.read(1))
     pop = np.nan_to_num(pop, nan=0.0)
     pop[pop < 0] = 0.0
     return pop, profile
