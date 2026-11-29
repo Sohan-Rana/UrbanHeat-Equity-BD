@@ -12,7 +12,16 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1]
+
+def find_root():
+    here = Path(__file__).resolve()
+    for p in [here.parent, *here.parents]:
+        if (p / "outputs" / "tables").exists():
+            return p
+    return here.parents[1]
+
+
+ROOT = find_root()
 UNITS = ROOT / "outputs" / "web" / "units.geojson"
 CITY = ROOT / "outputs" / "tables" / "city_year_summary.csv"
 TREND = ROOT / "outputs" / "tables" / "city_trend.csv"
@@ -50,13 +59,16 @@ def color_map(values):
     return out
 
 
-if not UNITS.exists() or not CITY.exists():
-    st.error("Result files not found. Run the pipeline, then `python scripts/export_web_data.py`, and commit `outputs/`.")
+missing = [p for p in (UNITS, CITY) if not p.exists()]
+if missing:
+    st.error("Missing files:\n\n" + "\n".join(f"- `{p}`" for p in missing)
+             + "\n\nRun `python scripts/export_web_data.py` and commit `outputs/`.")
     st.stop()
 
 geojson, units = load_units()
 city = load_csv(CITY)
 trend = load_csv(TREND)
+units["pop_total"] = units["pop_total"].fillna(0)
 if "priority_double_burden" in units.columns:
     units["priority_label"] = units["priority_double_burden"].map(
         {True: "hot + low green access", False: "other"}).fillna("no reliable data")
