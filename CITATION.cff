@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "UrbanHeat-Equity-BD: Satellite-based assessment of population-weighted urban heat exposure and green cooling accessibility inequality in Dhaka, Bangladesh (2015-2025)"
+type: software
+authors:
+  - family-names: "YOUR-FAMILY-NAME"
+    given-names: "YOUR-GIVEN-NAME"
+repository-code: "https://github.com/YOUR-USERNAME/UrbanHeat-Equity-BD"
+license: MIT
+version: 1.0.0
+keywords: [urban heat, remote sensing, environmental justice, Dhaka, Bangladesh, Landsat, WorldPop]

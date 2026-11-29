@@ -1,0 +1,13 @@
+{
+  "downloaded_utc": "2026-11-29T12:35:33.561271+00:00",
+  "bbox_w_s_e_n": [
+    90.3,
+    23.66,
+    90.52,
+    23.92
+  ],
+  "osmnx_version": "2.2.0",
+  "license": "ODbL 1.0, (c) OpenStreetMap contributors",
+  "n_green_polygons": 1537,
+  "n_blue_polygons": 3409
+}
