@@ -5,7 +5,7 @@
 [![tests](https://github.com/Sohan-Rana/UrbanHeat-Equity-BD/actions/workflows/tests.yml/badge.svg)](https://github.com/Sohan-Rana/UrbanHeat-Equity-BD/actions)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![data](https://img.shields.io/badge/data-real%20only-green)
-
+**[🔴 Live demo: interactive maps and charts](https://urbanheat-equity-bd-8kj3lwjlmfjbbvzmx8ezhf.streamlit.app/)**
 > **Real data only.** Every number, map and figure produced by this repository comes from public satellite, population and OpenStreetMap data. There is no simulated, filled-in or placeholder data. The only synthetic arrays in the repo are the tiny hand-checkable inputs in `tests/`, which test the code, not the study.
 
 ---
