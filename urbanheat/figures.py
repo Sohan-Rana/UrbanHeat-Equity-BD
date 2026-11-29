@@ -21,7 +21,10 @@ def _save(fig, path):
     print("saved", path.relative_to(C.ROOT))
 
 
-def choropleth(gdf, col, title, fname, cmap="inferno", label="", categorical=False):
+def choropleth(gdf, col, title, fname, cmap="inferno", label="", categorical=False, colors=None):
+    if categorical and colors:
+        from matplotlib.colors import ListedColormap
+        cmap = ListedColormap([colors[k] for k in sorted(gdf[col].dropna().unique())])
     fig, ax = plt.subplots(figsize=(7, 8))
     kw = {"loc": "lower left", "fontsize": 8} if categorical else {"label": label, "shrink": 0.6}
     gdf.plot(column=col, cmap=cmap, ax=ax, legend=True, categorical=categorical, linewidth=0.05, edgecolor="#888",
@@ -58,9 +61,11 @@ def make_all():
     choropleth(gdf, "mean_popw_lst_c", "Population-weighted LST by unit (mean of reliable years)", "popw_lst_by_unit.png", "inferno", "deg C")
     choropleth(gdf, "green_access_share", f"Population within {C.ACCESS_DISTANCE_M} m of green space", "green_access_by_unit.png", "YlGn", "share")
     choropleth(gdf, "rel_trend_c_per_yr", "Heat trend relative to city mean (Theil-Sen)", "relative_trend_by_unit.png", "RdBu_r", "deg C / year")
-    choropleth(gdf, "hotspot_class", "Getis-Ord Gi* heat hot spots", "hotspots.png", "coolwarm", categorical=True)
+    choropleth(gdf, "hotspot_class", "Getis-Ord Gi* heat hot spots", "hotspots.png", categorical=True,
+               colors={"hot spot (p<0.05)": "#c0392b", "cold spot (p<0.05)": "#2c6fbb", "not significant": "#e6e6e6", "no reliable data": "#7f7f7f"})
     gdf["priority"] = gdf["priority_double_burden"].map({True: "hot + low green access", False: "other"})
-    choropleth(gdf, "priority", "Double burden units (hottest quartile and lowest-access quartile)", "double_burden_units.png", "Reds", categorical=True)
+    choropleth(gdf, "priority", "Double burden units (hottest quartile and lowest-access quartile)", "double_burden_units.png", categorical=True,
+               colors={"hot + low green access": "#b30000", "other": "#e6e6e6"})
 
     # City series with Theil-Sen line
     fig, ax = plt.subplots(figsize=(7, 4))
